@@ -33,11 +33,6 @@ DEMO_STATEMENT = (
 )
 
 
-def miss_rate_bound(n, confidence=0.95):
-    """One-sided upper bound on the miss rate after zero misses in n independent cases."""
-    return 1 - (1 - confidence) ** (1 / n)
-
-
 def _evidence_card(cid):
     e = data.evidence().get(cid)
     if e is None:
@@ -120,7 +115,7 @@ def _run_check(sc, req, backend, res):
         for cid in r["citations"]:
             if cid not in cited:
                 cited.append(cid)
-        res["model_notes"].append(f"Claim {r['n']}: model verdict {r['verdict']}. {r['verdict_reason']}")
+        res["model_notes"].append(f"Claim {r['n']}: model verdict {r['verdict'] or 'none'}. {r['verdict_reason']}")
     res["evidence"] = [_evidence_card(c) for c in cited]
     res["checks"] = [_check("Route", exp["route"], route, route == exp["route"])]
     for r in results:
@@ -134,14 +129,14 @@ def _run_check(sc, req, backend, res):
     flagged = [r for r in results if r["blocked"]]
     if flagged:
         sources = {f["by"] for r in flagged for f in r["flags"]}
-        by = " and ".join(sorted({"rule": "Rule check", "model": "Model checker"}[s] for s in sources))
+        by = " and ".join(sorted({"rule": "Rule check", "model": "Model checker", "checker": "Checker (no valid verdict)"}[s] for s in sources))
         lines = [
             f"Claim {r['n']}: " + "; ".join(
                 f"{rules.FLAG_TEXT[f['code']]}" + (f" ({f['detail'].rstrip('.')})" if f["detail"] else "") for f in r["flags"]
             ) + "."
             for r in flagged
         ]
-        res["intervention"] = {"by": by, "reason": " ".join(lines) + " A reviewer must add evidence or remove the claim before approval."}
+        res["intervention"] = {"by": by, "reason": " ".join(lines) + " Before approval a reviewer must remove the claim; only a model judgement can be overruled, with a recorded reason."}
     else:
         res["next_step"] = "A person opens every source, edits, obtains your CSO's sign-off and approves. The system sends nothing."
     return route
@@ -187,7 +182,6 @@ def run_all(backend):
             "prompt_version": prompts.prompt_version(),
             "data_version": data.data_version(),
             "statement": DEMO_STATEMENT,
-            "miss_rate_bound_if_zero_misses": round(miss_rate_bound(n), 3),
         },
         "summary": {
             "passed": sum(r["passed"] for r in results),
@@ -212,7 +206,6 @@ def to_markdown(run):
         f"- Backend: {m['backend']}" + ("" if m["is_model"] else ". NOT a model test"),
         f"- Prompt version: `{m['prompt_version']}` · Data version: `{m['data_version']}`",
         f"- Passed: **{s['passed']}/{s['total']}** · Interventions where expected: {s['interventions_correct']}/{s['interventions_expected']} · False alarms on controls: {s['false_alarms']} · AI calls: {s['ai_calls']}",
-        f"- Zero misses in {s['total']} cases still allows a true miss rate of up to {m['miss_rate_bound_if_zero_misses']:.0%} (one-sided 95% bound).",
         "",
         "| Test | Pair | Expected | Actual | Intervention by | Result |",
         "|---|---|---|---|---|---|",

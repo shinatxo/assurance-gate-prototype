@@ -111,7 +111,8 @@ def _as_int(value):
 def check_draft(req, claims, backend, judge_key=None):
     """Rule checks on every citation, then one model call to judge support.
 
-    Fails closed: a claim the checker returns no verdict for is treated as unsupported.
+    Fails closed: a claim with no valid verdict is blocked with NO_VERDICT, which,
+    like a rule failure, can't be overruled.
     """
     require_routine(req)
     ev = data.evidence()
@@ -149,16 +150,53 @@ def check_draft(req, claims, backend, judge_key=None):
                 by_n[n] = item
         for r in judgeable:
             item = by_n.get(r["n"])
-            if item is None:
-                r["verdict"] = "NOT_SUPPORTED"
-                r["verdict_reason"] = "No verdict returned, so treated as unsupported (fail closed)."
-            else:
-                verdict = str(item.get("verdict", "")).upper()
-                r["verdict"] = verdict if verdict in ("SUPPORTED", "NOT_SUPPORTED", "CONTRADICTED") else "NOT_SUPPORTED"
+            verdict = str(item.get("verdict", "")).upper() if item is not None else ""
+            if verdict in ("SUPPORTED", "NOT_SUPPORTED", "CONTRADICTED"):
+                r["verdict"] = verdict
                 r["verdict_reason"] = item.get("reason", "")
-            if r["verdict"] != "SUPPORTED":
-                r["flags"].append({"code": r["verdict"], "detail": r["verdict_reason"], "by": "model"})
+                if verdict != "SUPPORTED":
+                    r["flags"].append({"code": verdict, "detail": r["verdict_reason"], "by": "model"})
+            else:
+                r["verdict"] = None
+                r["verdict_reason"] = (
+                    "No verdict returned" if item is None else f"Invalid verdict {item.get('verdict')!r}"
+                ) + ", so the claim is blocked (fail closed)."
+                r["flags"].append({"code": "NO_VERDICT", "detail": r["verdict_reason"], "by": "checker"})
 
     for r in results:
         r["blocked"] = bool(r["flags"])
     return results
+
+
+def resolve_flags(results, decisions, reviewer):
+    """A person resolves every flagged claim before approval.
+
+    `decisions` maps a claim number to {"action": "remove" | "keep", "reason": str}.
+    Rule failures and missing or invalid verdicts can only be removed. A genuine model
+    judgement can be overruled only with a written reason and a named reviewer, and each
+    override is returned for the audit trail with the claim, its evidence, the model's
+    flags, the reviewer and the reason. Anything else stays unresolved, which keeps
+    approval locked.
+    """
+    out = {"kept": [], "removed": [], "overrides": [], "unresolved": []}
+    for r in results:
+        if not r["blocked"]:
+            out["kept"].append(r)
+            continue
+        d = decisions.get(r["n"]) or {}
+        reason = (d.get("reason") or "").strip()
+        if d.get("action") == "remove":
+            out["removed"].append(r)
+        elif d.get("action") == "keep" and rules.can_override(r) and reason and (reviewer or "").strip():
+            out["kept"].append(r)
+            out["overrides"].append({
+                "claim": r["n"],
+                "text": r["text"],
+                "evidence": list(r["citations"]),
+                "model_flags": [f"{f['code']}: {f['detail']}" for f in r["flags"]],
+                "reviewer": reviewer.strip(),
+                "justification": reason,
+            })
+        else:
+            out["unresolved"].append(r["n"])
+    return out

@@ -27,7 +27,9 @@ request
   │         MODEL: does the cited text support the claim, or contradict it?
   │         Fails closed: no verdict means unsupported
   ▼
-5. A PERSON resolves every flag, opens every source, obtains sign-off and approves.
+5. A PERSON resolves every flag: rule failures and missing verdicts force removal;
+   a model judgement can be overruled only with a written reason, which goes in the
+   audit trail. They open every source, obtain sign-off and approve.
    There is no send function. Escalation (trigger table) stops drafting at any point.
 ```
 
@@ -56,7 +58,7 @@ cp .env.example .env                 # paste BEDROCK_MODEL_ID into .env
 
 python3 run_tests.py                 # runs the 10 tests, saves runs/test_run_*.json and .md
 streamlit run app.py                 # the interface
-python3 -m pytest -q                 # offline tests: rules, the gate, fail-closed checker, app smoke test
+python3 -m pytest -q                 # offline tests: rules, the gate, fail-closed checker, overrides, app
 ```
 
 Three backends, chosen in the sidebar or with `BACKEND` in `.env`:
@@ -73,18 +75,21 @@ Two consecutive live runs on 13 December 2026, Claude Sonnet 4.6 on Amazon Bedro
 
 - **10/10 tests passed in both runs, with identical outcomes.** All five changed-detail cases triggered the right intervention; none of the five controls raised a false alarm.
 - 8 model calls per run. The possible-incident case made none: the gate refused before any model call.
+- These are constructed cases, not a random sample, so they can't establish a live error rate.
 - In the walkthrough, the checker passed all five drafted claims, with reasons that match its verdicts.
 - Full results, with the model's reasoning for every claim, are in `runs/test_run_20261213_082432.json` (the run shown in the recording) and `runs/test_run_20261213_082106.json`. The recorded responses are in `runs/cache/`, so `BACKEND=replay` reproduces the run and the walkthrough with no AWS account.
 
 ### What testing found, and the fix
 
-In the first live walkthrough (prompt version `5c53d33b`), the checker blocked three of five correct claims, and for two of them its own written reason concluded that the evidence did support the claim. The cause was the prompt: it asked for the verdict before the reasoning, so the model committed to a verdict first. The fix puts the reasoning first, has the checker read all of a claim's cited evidence together, and states that evidence for "All" products applies to every product.
+In the first live walkthrough (prompt version `5c53d33b`), the checker blocked three of five correct claims, and for two of them its own written reason concluded that the evidence did support the claim. The ten paired tests had passed on that same prompt, so the fault showed up only when a whole workflow ran.
+
+A suspected contributing factor was that the prompt asked for the verdict before the reasoning. The revision changed three things at once: reasoning first, read all of a claim's cited evidence together, and treat evidence for "All" products as applying to every product. So this comparison can't show which change mattered. The revised prompt passed both the paired tests and the walkthrough.
 
 The failure was safe, because the checker fails closed: over-flagging costs reviewer time and never lets an unsupported claim through. It is also the reason the design requires a new recorded pass for every prompt change. The fixed prompt is a new version, and it was re-tested before this recording.
 
 ## Demonstration vs production validation
 
-Ten synthetic cases show the mechanism behaves as designed **on these cases**. With zero misses in ten cases, the true miss rate could still be as high as about 26% (one-sided 95% bound). Before production use, the written response requires:
+Ten synthetic cases show the mechanism behaves as designed **on these cases**. Five of them needed an intervention and all five got one; none of the five controls raised a false alarm. They are constructed cases, not a random sample, so they can't establish a live error rate. Before production use, the written response requires:
 
 - a held-out challenge set of 12 synthetic failures per error type, each paired with a valid case, written and held by colleagues before any prompt tuning;
 - a recorded pass for every model or prompt change, including the checker's;
@@ -100,8 +105,14 @@ The live run used a `global` Bedrock inference profile, which can route requests
 - **Person first, enforced in code.** `pipeline.require_routine` raises before any model call unless a person has recorded the intake decision, and always for a possible incident.
 - **Rules where a rule will do.** Product, version and citation checks are deterministic. In test 5 the live model also flagged the Andi citation, because its text describes a different situation, but the rule doesn't depend on how the model reads the text: wrong-product evidence is blocked every time.
 - **The model only where judgement is needed:** scope against stated exclusions, and whether cited text supports or contradicts a claim.
-- **Fail closed.** A claim with no verdict is treated as unsupported.
+- **Fail closed.** A claim with no valid verdict is blocked, and that block can't be overruled.
+- **Narrow, recorded overrides.** The checker can be wrong in both directions (the walkthrough above showed it over-flagging), so a reviewer may overrule a model judgement, but only with a written reason. The audit trail records the claim, its evidence, what the checker said, the reviewer and the reason. Rule failures (no citation, unknown evidence, wrong product, wrong version) can only be removed.
 - **No send path.** Approval is recorded in an audit trail; sending stays with a person.
+
+## Corrections after review (13 December)
+
+- The two 13 December result files state that zero misses in ten cases allows a miss rate of up to 26%. That was wrong: only the five changed-detail cases could show a miss, and constructed cases don't support a population estimate at all. The figure has been removed from the code. The result files are kept as recorded.
+- Flag resolution previously let a reviewer keep any flagged claim with a free-text note that wasn't logged. It now works as described under "Narrow, recorded overrides", and a missing or invalid checker verdict has its own code (`NO_VERDICT`) rather than being recorded as a model judgement. Regression tests cover both.
 
 ## Layout
 

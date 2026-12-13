@@ -79,8 +79,7 @@ def render_run(run):
     c4.metric("AI calls", s["ai_calls"])
     st.caption(f"{m['timestamp_utc']} · {m['backend']} · prompt `{m['prompt_version']}` · data `{m['data_version']}`")
     st.markdown(
-        f"**Demonstration, not production validation.** {m['statement']} Zero misses in {s['total']} cases "
-        f"still allows a true miss rate of up to {m['miss_rate_bound_if_zero_misses']:.0%} (one-sided 95% bound). "
+        f"**Demonstration, not production validation.** {m['statement']} "
         "Before production use, the response requires a held-out challenge set of 12 synthetic failures per "
         "error type, each paired with a valid case, and a supervised pilot."
     )
@@ -358,32 +357,54 @@ with tab_walk:
 
                     # Step 5: person resolves, gets sign-off, approves
                     st.markdown("### 5 · Resolve, sign off and approve (a person)")
-                    resolved, kept = True, []
+                    decisions = {}
                     for c in w["check"]:
-                        if c["blocked"]:
+                        if not c["blocked"]:
+                            continue
+                        if rules.can_override(c):
                             action = st.radio(
-                                f"Claim {c['n']} is flagged. What do you do?",
-                                ["Remove the claim", "Keep it: I've corrected the evidence (note required)"],
+                                f"Claim {c['n']}: the model checker flagged it. What do you do?",
+                                ["Remove the claim", "Keep it: I've opened the source and it supports the claim (reason required)"],
                                 key=f"res_{c['n']}",
                             )
                             if action.startswith("Keep"):
-                                note = st.text_input(f"Note for claim {c['n']}", key=f"note_{c['n']}")
-                                if note.strip():
-                                    kept.append(c)
-                                else:
-                                    resolved = False
+                                reason = st.text_input(
+                                    f"Why the evidence supports claim {c['n']} (recorded in the audit trail)",
+                                    key=f"note_{c['n']}",
+                                )
+                                decisions[c["n"]] = {"action": "keep", "reason": reason}
+                            else:
+                                decisions[c["n"]] = {"action": "remove"}
                         else:
-                            kept.append(c)
+                            st.info(
+                                f"Claim {c['n']} will be removed. Rule failures and missing checker verdicts "
+                                "can't be overruled: redraft the claim and check it again."
+                            )
+                            decisions[c["n"]] = {"action": "remove"}
+                    resolution = pipeline.resolve_flags(w["check"], decisions, reviewer=w["screened_by"])
+                    kept = resolution["kept"]
                     opened = st.checkbox("I opened the source for every claim, including unflagged ones")
                     signed = st.checkbox("Required sign-off obtained (your CSO for clinical claims, the DPO for data protection)")
-                    ready = resolved and opened and signed and bool(kept)
+                    ready = not resolution["unresolved"] and opened and signed and bool(kept)
                     if st.button("Approve reply", type="primary", disabled=not ready or bool(w.get("done"))):
-                        n_flagged = sum(c["blocked"] for c in w["check"])
+                        for o in resolution["overrides"]:
+                            log(
+                                o["reviewer"],
+                                f"Kept claim {o['claim']} against the model checker. Claim: \"{o['text']}\" "
+                                f"Evidence: {', '.join(o['evidence'])}. "
+                                f"Checker said: {'; '.join(x.rstrip('.') for x in o['model_flags'])}. "
+                                f"Reason: {o['justification']}",
+                            )
+                        details = []
+                        if resolution["removed"]:
+                            details.append(f"flagged claims removed: {len(resolution['removed'])}")
+                        if resolution["overrides"]:
+                            details.append(f"checker overruled with a recorded reason: {len(resolution['overrides'])}")
                         log(
                             w["screened_by"],
                             f"Approved a reply with {len(kept)} claims"
-                            + (f" after resolving {n_flagged} flagged claims" if n_flagged else "")
-                            + " and recording sign-off.",
+                            + (f" ({'; '.join(details)})" if details else "")
+                            + ". Sign-off recorded.",
                         )
                         reply = " ".join(c["text"] for c in kept)
                         if w["draft"]["gaps"]:
@@ -409,6 +430,7 @@ with tab_library:
         {"In the response": "Approval attaches to the answer; Revenue checks scope before sending", "In the prototype": "Model suggests the closest approved answer and whether the request is in scope; a rule checks product and version; Revenue confirms before approving"},
         {"In the response": "Every claim cites evidence", "In the prototype": "Drafts are one-sentence claims, each with evidence IDs"},
         {"In the response": "The checker flags unsupported, contradictory and wrong-product claims", "In the prototype": "Rules check citations, product and version; the model judges support and contradiction; a missing verdict fails closed"},
+        {"In the response": "I resolve every flag", "In the prototype": "Rule failures and missing checker verdicts force removal; a model judgement can be overruled only with a written reason, recorded in the audit trail"},
         {"In the response": "Escalations go to a named owner", "In the prototype": "Trigger table; a person escalates and drafting stops"},
         {"In the response": "Every model or prompt change needs a recorded pass", "In the prototype": "Each run is stamped with model, prompt version and data version, and saved"},
         {"In the response": "Nothing goes out without a person", "In the prototype": "There is no send function; approval is recorded in an audit trail"},

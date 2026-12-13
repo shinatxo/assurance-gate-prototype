@@ -33,9 +33,22 @@ FLAG_TEXT = {
     "WRONG_VERSION": "Cites evidence for a different version",
     "NOT_SUPPORTED": "The cited evidence doesn't support the claim",
     "CONTRADICTED": "The claim contradicts its cited evidence",
+    "NO_VERDICT": "The checker returned no valid verdict, so the claim is blocked (fail closed)",
 }
 
 RULE_FLAGS = {"NO_CITATION", "UNKNOWN_EVIDENCE", "WRONG_PRODUCT", "WRONG_VERSION"}
+
+# A person may overrule only a genuine model judgement, and only with a recorded reason.
+# Rule failures and a missing or invalid verdict always block: the claim must be removed.
+OVERRIDABLE_MODEL_VERDICTS = {"NOT_SUPPORTED", "CONTRADICTED"}
+
+
+def can_override(claim):
+    """True only if every flag on the claim is a genuine model judgement."""
+    flags = claim.get("flags", [])
+    return bool(flags) and all(
+        f["by"] == "model" and f["code"] in OVERRIDABLE_MODEL_VERDICTS for f in flags
+    )
 
 
 def find_incident_cues(text):
