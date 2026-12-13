@@ -1,0 +1,77 @@
+{
+  "_note": "SYNTHETIC DEMONSTRATION DATA. Every item, version number and figure here is invented for this prototype. None of it describes Anima's actual products, safety cases or certifications.",
+  "items": [
+    {
+      "id": "SYN-HAZ-T07",
+      "product": "Triage",
+      "version": "4.2",
+      "type": "Hazard log entry",
+      "title": "Urgent request receives a routine grade",
+      "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+    },
+    {
+      "id": "SYN-TEST-T12",
+      "product": "Triage",
+      "version": "4.2",
+      "type": "Test report",
+      "title": "Red-flag rule regression test, release 4.2",
+      "text": "240 synthetic requests describing chest pain or breathlessness were submitted to release 4.2. All 240 received an urgent grade. Presentations outside the red-flag list were not tested."
+    },
+    {
+      "id": "SYN-SOP-T03",
+      "product": "Triage",
+      "version": "4.2",
+      "type": "DCB0160 template for practices",
+      "title": "Practice review of the routine queue",
+      "text": "The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00, and records this local control in its DCB0160 hazard log."
+    },
+    {
+      "id": "SYN-DPIA-T01",
+      "product": "Triage",
+      "version": "4.2",
+      "type": "Model DPIA section",
+      "title": "Where request data is processed",
+      "text": "Request text is processed in AWS London (eu-west-2). The practice is the controller and the supplier acts as processor."
+    },
+    {
+      "id": "SYN-ANDI-H03",
+      "product": "Andi",
+      "version": "2.0",
+      "type": "Hazard log entry",
+      "title": "Caller describes a possible emergency",
+      "text": "When a caller describes a possible emergency, Andi tells them to call 999 or 111 immediately, whether or not they have asked to speak to a person."
+    },
+    {
+      "id": "SYN-ANDI-D02",
+      "product": "Andi",
+      "version": "2.0",
+      "type": "Model DPIA section",
+      "title": "Call audio retention",
+      "text": "Call audio is deleted 30 days after the call. The transcript is saved to the practice's record system."
+    },
+    {
+      "id": "SYN-DOC-D01",
+      "product": "Documents",
+      "version": "3.1",
+      "type": "Model DPIA section",
+      "title": "Letter processing and suggested tasks",
+      "text": "Clinical letters are processed in AWS London. An AI-suggested task is created only when a member of the practice's document team accepts it."
+    },
+    {
+      "id": "SYN-SEC-01",
+      "product": "All",
+      "version": "current",
+      "type": "Certificate",
+      "title": "Cyber Essentials Plus",
+      "text": "Cyber Essentials Plus certificate, valid to 30 June 2027, covering all products."
+    },
+    {
+      "id": "SYN-SEC-02",
+      "product": "All",
+      "version": "current",
+      "type": "DSPT submission",
+      "title": "Data Security and Protection Toolkit 2025/26",
+      "text": "Data Security and Protection Toolkit 2025/26 status: Standards Met."
+    }
+  ]
+}

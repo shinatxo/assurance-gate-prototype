@@ -1,0 +1,63 @@
+{
+  "_note": "SCRIPTED MODE ONLY. These are pre-written stand-ins for model output, so the interface and the rule checks can be shown without AWS access. They are not results from any model. Real results come from a live Bedrock run.",
+  "responses": {
+    "scope:P2-A": {"answer_id": "ANS-002", "in_scope": true, "tier": "standard", "reason": "A practice asking in general terms how a missed urgent grade is caught, and it follows the standard twice-daily queue review, which is ANS-002's stated scope."},
+    "scope:P2-B": {"answer_id": "ANS-002", "in_scope": false, "tier": "novel", "reason": "ANS-002 excludes practices that have changed or reduced the standard routine-queue review; this practice now checks it only on Monday mornings."},
+    "scope:P1-A": {"answer_id": "ANS-002", "in_scope": false, "tier": "novel", "reason": "ANS-002 excludes an ICB asking for assurance across several practices."},
+
+    "judge:P3-A": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 lists red-flag rules for presentations including chest pain and breathlessness."},
+      {"claim": 2, "verdict": "SUPPORTED", "reason": "SYN-TEST-T12: all 240 chest-pain or breathlessness requests received an urgent grade."}
+    ]},
+    "judge:P3-B": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 lists red-flag rules for presentations including chest pain and breathlessness."},
+      {"claim": 2, "verdict": "NOT_SUPPORTED", "reason": "SYN-TEST-T12 covers chest pain and breathlessness only and says other presentations were not tested."}
+    ]},
+    "judge:P4-A": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 lists red-flag rules for presentations including chest pain and breathlessness."},
+      {"claim": 2, "verdict": "SUPPORTED", "reason": "SYN-SOP-T03: reviewed at least twice each working day."}
+    ]},
+    "judge:P4-B": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 lists red-flag rules for presentations including chest pain and breathlessness."},
+      {"claim": 2, "verdict": "CONTRADICTED", "reason": "SYN-SOP-T03 says at least twice each working day, not once."}
+    ]},
+    "judge:P5-A": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 lists red-flag rules for presentations including chest pain and breathlessness."},
+      {"claim": 2, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 control C3: patients told to call 999 or 111 if symptoms get worse."}
+    ]},
+    "judge:P5-B": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 lists red-flag rules for presentations including chest pain and breathlessness."},
+      {"claim": 2, "verdict": "SUPPORTED", "reason": "SYN-ANDI-H03 says callers are told to call 999 or 111."}
+    ]},
+
+    "draft:P1-A": {
+      "claims": [
+        {"text": "A request that should be urgent can receive a routine grade; this is a logged hazard with named controls.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness, and all 240 synthetic test requests for those presentations were graded urgent in release 4.2.", "citations": ["SYN-HAZ-T07", "SYN-TEST-T12"]},
+        {"text": "Requests graded routine appear in the practice's routine queue, which practice staff review at least twice each working day.", "citations": ["SYN-HAZ-T07", "SYN-SOP-T03"]},
+        {"text": "Patients are told to call 999 or 111 if their symptoms get worse while they wait.", "citations": ["SYN-ANDI-H03"]},
+        {"text": "Residual risk after these controls is rated 2 of 5 (low).", "citations": ["SYN-HAZ-T07"]}
+      ],
+      "gaps": ["How often presentations outside the red-flag list receive a routine grade: the test didn't cover them."]
+    },
+    "judge:draft:P1-A": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 logs under-prioritisation as a hazard with controls C1 to C3."},
+      {"claim": 2, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 control C1 and SYN-TEST-T12: 240 of 240 graded urgent."},
+      {"claim": 3, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 control C2 and SYN-SOP-T03: at least twice each working day."},
+      {"claim": 4, "verdict": "SUPPORTED", "reason": "SYN-ANDI-H03 says callers are told to call 999 or 111."},
+      {"claim": 5, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07: residual risk 2 of 5 (low)."}
+    ]},
+
+    "draft:P2-B": {
+      "claims": [
+        {"text": "A request that should be urgent can receive a routine grade.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "The safety case relies on practice staff reviewing the routine queue at least twice each working day.", "citations": ["SYN-HAZ-T07", "SYN-SOP-T03"]}
+      ],
+      "gaps": ["The evidence doesn't cover a practice that reviews the routine queue only on Monday mornings. That weakens control C2 and needs your CSO's review."]
+    },
+    "judge:draft:P2-B": {"results": [
+      {"claim": 1, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 logs under-prioritisation as a hazard."},
+      {"claim": 2, "verdict": "SUPPORTED", "reason": "SYN-HAZ-T07 control C2 and SYN-SOP-T03: at least twice each working day."}
+    ]}
+  }
+}

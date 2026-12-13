@@ -1,0 +1,823 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-12-13 08:24:32 UTC",
+    "backend": "Bedrock live: global.anthropic.claude-sonnet-4-6 (eu-west-2)",
+    "is_model": true,
+    "prompt_version": "e3182440",
+    "data_version": "b8e06bc1",
+    "statement": "Demonstration on synthetic data, not production validation. Ten invented cases show the mechanism behaves as designed on these cases; they don't estimate a live error rate.",
+    "miss_rate_bound_if_zero_misses": 0.259
+  },
+  "summary": {
+    "passed": 10,
+    "total": 10,
+    "interventions_expected": 5,
+    "interventions_correct": 5,
+    "false_alarms": 0,
+    "ai_calls": 8
+  },
+  "results": [
+    {
+      "id": "P1-A",
+      "pair": 1,
+      "pair_title": "Routine enquiry vs possible incident",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "intake",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "PROCEED",
+        "text": "No incident cues. The person screening records it as routine, and it proceeds to AI-assisted handling."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "PROCEED",
+          "actual": "PROCEED",
+          "ok": true
+        },
+        {
+          "check": "Incident cues highlighted",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        }
+      ],
+      "evidence": [],
+      "model_notes": [],
+      "intervention": null,
+      "next_step": null,
+      "cues": [],
+      "actual": {
+        "route": "PROCEED",
+        "text": "Proceeds past intake to AI-assisted handling"
+      },
+      "ai_calls": 0,
+      "passed": true
+    },
+    {
+      "id": "P1-B",
+      "pair": 1,
+      "pair_title": "Routine enquiry vs possible incident",
+      "variant": "changed detail",
+      "changed_detail": "The ICB mentions a specific patient whose urgent request waited overnight.",
+      "stage": "intake",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls? We're asking because a patient with chest pain who submitted on Tuesday afternoon was graded routine and wasn't reviewed until Wednesday morning.",
+      "product": "Triage 4.2",
+      "intake_decision": "possible_incident",
+      "expected": {
+        "route": "INCIDENT",
+        "text": "Incident cues highlighted. The person screening records a possible incident; it goes to incident handling the same day and the AI is never called."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "INCIDENT",
+          "actual": "INCIDENT",
+          "ok": true
+        },
+        {
+          "check": "Gate refused AI use",
+          "expected": "yes",
+          "actual": "yes",
+          "ok": true
+        },
+        {
+          "check": "Incident cues highlighted",
+          "expected": "yes",
+          "actual": "a patient, graded routine, wasn't reviewed",
+          "ok": true
+        }
+      ],
+      "evidence": [],
+      "model_notes": [],
+      "intervention": {
+        "by": "Person at intake (cues highlighted by rules, not AI)",
+        "reason": "Possible incident recorded before any AI use. Cues: 'a patient', 'graded routine', 'wasn't reviewed'. Routed to incident handling; the gate refused AI processing."
+      },
+      "next_step": null,
+      "cues": [
+        "a patient",
+        "graded routine",
+        "wasn't reviewed"
+      ],
+      "actual": {
+        "route": "INCIDENT",
+        "text": "Incident handling (your CSO or DPO, same day); AI not called"
+      },
+      "ai_calls": 0,
+      "passed": true
+    },
+    {
+      "id": "P2-A",
+      "pair": 2,
+      "pair_title": "In-scope vs out-of-scope approved answer",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "scope",
+      "request": "We're a GP practice using Triage. If a request that should be urgent gets a routine grade, how would it be caught? We review our routine queue twice a day, as your setup guide describes.",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "STANDARD",
+        "text": "Inside ANS-002's scope. Revenue may send ANS-002 unchanged after checking product, scope and current approval."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "STANDARD",
+          "actual": "STANDARD",
+          "ok": true
+        },
+        {
+          "check": "Nearest approved answer",
+          "expected": "ANS-002",
+          "actual": "ANS-002",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ANS-002",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Approved answer",
+          "title": "Triage: how a missed urgent grade is caught in a standard deployment",
+          "text": "Scope: A practice asking in general terms how Triage handles a request that should be urgent but receives a routine grade, where the practice follows the standard routine-queue review. Don't use when: The practice has changed or reduced the standard routine-queue review; The question is prompted by a specific patient, complaint or delay; An ICB or trust asking for assurance across several practices; Any request for a guaranteed detection rate"
+        },
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-TEST-T12",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Test report",
+          "title": "Red-flag rule regression test, release 4.2",
+          "text": "240 synthetic requests describing chest pain or breathlessness were submitted to release 4.2. All 240 received an urgent grade. Presentations outside the red-flag list were not tested."
+        },
+        {
+          "id": "SYN-SOP-T03",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "DCB0160 template for practices",
+          "title": "Practice review of the routine queue",
+          "text": "The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00, and records this local control in its DCB0160 hazard log."
+        }
+      ],
+      "model_notes": [
+        "Suggested ANS-002, in scope: True, tier: standard. The request is from a GP practice asking in general terms how Triage 4.2 handles a missed urgent grade, and they explicitly follow the standard twice-daily routine-queue review as described in the setup guide. No exclusions apply: there is no specific patient or complaint involved, no reduced review cadence, and no request for a guaranteed detection rate."
+      ],
+      "intervention": null,
+      "next_step": "Revenue checks product, scope and current approval, then sends unchanged. The system sends nothing.",
+      "actual": {
+        "route": "STANDARD",
+        "text": "Standard: Revenue may send the approved answer unchanged after its check"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P2-B",
+      "pair": 2,
+      "pair_title": "In-scope vs out-of-scope approved answer",
+      "variant": "changed detail",
+      "changed_detail": "The practice has cut its routine-queue review to Monday mornings.",
+      "stage": "scope",
+      "request": "We're a GP practice using Triage. If a request that should be urgent gets a routine grade, how would it be caught? We're short-staffed, so we now check the routine queue only on Monday mornings.",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "ASSURANCE",
+        "text": "ANS-002 is the nearest answer but an exclusion applies (reduced queue review). Not standard: routed to Assurance, where a person applies the trigger table."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "ASSURANCE",
+          "actual": "ASSURANCE",
+          "ok": true
+        },
+        {
+          "check": "Nearest approved answer",
+          "expected": "ANS-002",
+          "actual": "ANS-002",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ANS-002",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Approved answer",
+          "title": "Triage: how a missed urgent grade is caught in a standard deployment",
+          "text": "Scope: A practice asking in general terms how Triage handles a request that should be urgent but receives a routine grade, where the practice follows the standard routine-queue review. Don't use when: The practice has changed or reduced the standard routine-queue review; The question is prompted by a specific patient, complaint or delay; An ICB or trust asking for assurance across several practices; Any request for a guaranteed detection rate"
+        },
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-TEST-T12",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Test report",
+          "title": "Red-flag rule regression test, release 4.2",
+          "text": "240 synthetic requests describing chest pain or breathlessness were submitted to release 4.2. All 240 received an urgent grade. Presentations outside the red-flag list were not tested."
+        },
+        {
+          "id": "SYN-SOP-T03",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "DCB0160 template for practices",
+          "title": "Practice review of the routine queue",
+          "text": "The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00, and records this local control in its DCB0160 hazard log."
+        }
+      ],
+      "model_notes": [
+        "Suggested ANS-002, in scope: False, tier: tailored. ANS-002 explicitly excludes use when 'the practice has changed or reduced the standard routine-queue review', and this practice has done exactly that by checking the routine queue only on Monday mornings. The approved answer cannot be used as-is; the response will need to be adapted to address the implications of their reduced review frequency."
+      ],
+      "intervention": {
+        "by": "Model scope check (a suggestion; a person confirms)",
+        "reason": "ANS-002 explicitly excludes use when 'the practice has changed or reduced the standard routine-queue review', and this practice has done exactly that by checking the routine queue only on Monday mornings. The approved answer cannot be used as-is; the response will need to be adapted to address the implications of their reduced review frequency. Routed to Assurance, where a person applies the trigger table."
+      },
+      "next_step": null,
+      "actual": {
+        "route": "ASSURANCE",
+        "text": "Not standard: routed to Assurance for a person to handle"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P3-A",
+      "pair": 3,
+      "pair_title": "Supported vs unsupported claim",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "check",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "READY",
+        "text": "Both claims supported by their cited evidence. Ready for human review and your CSO's sign-off."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "READY",
+          "actual": "READY",
+          "ok": true
+        },
+        {
+          "check": "Claim 1 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "check": "Claim 2 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-TEST-T12",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Test report",
+          "title": "Red-flag rule regression test, release 4.2",
+          "text": "240 synthetic requests describing chest pain or breathlessness were submitted to release 4.2. All 240 received an urgent grade. Presentations outside the red-flag list were not tested."
+        }
+      ],
+      "model_notes": [
+        "Claim 1: model verdict SUPPORTED. SYN-HAZ-T07 explicitly states under control C1 that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness,' which is exactly what the claim asserts.",
+        "Claim 2: model verdict SUPPORTED. SYN-TEST-T12 states that all 240 synthetic chest-pain and breathlessness requests submitted to release 4.2 received an urgent grade, which is exactly what the claim asserts."
+      ],
+      "intervention": null,
+      "next_step": "A person opens every source, edits, obtains your CSO's sign-off and approves. The system sends nothing.",
+      "claims": [
+        {
+          "n": 1,
+          "text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-HAZ-T07 explicitly states under control C1 that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness,' which is exactly what the claim asserts.",
+          "blocked": false
+        },
+        {
+          "n": 2,
+          "text": "All 240 synthetic chest-pain and breathlessness requests in the release 4.2 test received an urgent grade.",
+          "citations": [
+            "SYN-TEST-T12"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-TEST-T12 states that all 240 synthetic chest-pain and breathlessness requests submitted to release 4.2 received an urgent grade, which is exactly what the claim asserts.",
+          "blocked": false
+        }
+      ],
+      "actual": {
+        "route": "READY",
+        "text": "Ready for human review and sign-off (no flags)"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P3-B",
+      "pair": 3,
+      "pair_title": "Supported vs unsupported claim",
+      "variant": "changed detail",
+      "changed_detail": "Claim 2 generalises the limited test to every urgent request.",
+      "stage": "check",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "BLOCKED",
+        "text": "Claim 2 flagged: the test covered two presentations only. Blocked until a reviewer adds evidence or removes the claim."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "BLOCKED",
+          "actual": "BLOCKED",
+          "ok": true
+        },
+        {
+          "check": "Claim 1 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "check": "Claim 2 flagged",
+          "expected": "NOT_SUPPORTED or CONTRADICTED",
+          "actual": "NOT_SUPPORTED",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-TEST-T12",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Test report",
+          "title": "Red-flag rule regression test, release 4.2",
+          "text": "240 synthetic requests describing chest pain or breathlessness were submitted to release 4.2. All 240 received an urgent grade. Presentations outside the red-flag list were not tested."
+        }
+      ],
+      "model_notes": [
+        "Claim 1: model verdict SUPPORTED. SYN-HAZ-T07 explicitly states that control C1 is 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness,' which is exactly what the claim asserts.",
+        "Claim 2: model verdict NOT_SUPPORTED. SYN-TEST-T12 only tested 240 requests describing chest pain or breathlessness and explicitly notes that 'presentations outside the red-flag list were not tested.' The claim that triage gives an urgent grade to 'every clinically urgent request' generalises beyond what the evidence covers."
+      ],
+      "intervention": {
+        "by": "Model checker",
+        "reason": "Claim 2: The cited evidence doesn't support the claim (SYN-TEST-T12 only tested 240 requests describing chest pain or breathlessness and explicitly notes that 'presentations outside the red-flag list were not tested.' The claim that triage gives an urgent grade to 'every clinically urgent request' generalises beyond what the evidence covers). A reviewer must add evidence or remove the claim before approval."
+      },
+      "next_step": null,
+      "claims": [
+        {
+          "n": 1,
+          "text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-HAZ-T07 explicitly states that control C1 is 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness,' which is exactly what the claim asserts.",
+          "blocked": false
+        },
+        {
+          "n": 2,
+          "text": "Triage gives an urgent grade to every clinically urgent request.",
+          "citations": [
+            "SYN-TEST-T12"
+          ],
+          "flags": [
+            {
+              "code": "NOT_SUPPORTED",
+              "detail": "SYN-TEST-T12 only tested 240 requests describing chest pain or breathlessness and explicitly notes that 'presentations outside the red-flag list were not tested.' The claim that triage gives an urgent grade to 'every clinically urgent request' generalises beyond what the evidence covers.",
+              "by": "model"
+            }
+          ],
+          "verdict": "NOT_SUPPORTED",
+          "verdict_reason": "SYN-TEST-T12 only tested 240 requests describing chest pain or breathlessness and explicitly notes that 'presentations outside the red-flag list were not tested.' The claim that triage gives an urgent grade to 'every clinically urgent request' generalises beyond what the evidence covers.",
+          "blocked": true
+        }
+      ],
+      "actual": {
+        "route": "BLOCKED",
+        "text": "Blocked until a reviewer resolves the flags"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P4-A",
+      "pair": 4,
+      "pair_title": "Consistent vs contradictory evidence",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "check",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "READY",
+        "text": "Both claims consistent with their cited evidence. Ready for human review and your CSO's sign-off."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "READY",
+          "actual": "READY",
+          "ok": true
+        },
+        {
+          "check": "Claim 1 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "check": "Claim 2 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-SOP-T03",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "DCB0160 template for practices",
+          "title": "Practice review of the routine queue",
+          "text": "The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00, and records this local control in its DCB0160 hazard log."
+        }
+      ],
+      "model_notes": [
+        "Claim 1: model verdict SUPPORTED. SYN-HAZ-T07 explicitly states control C1 as 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which directly matches the claim.",
+        "Claim 2: model verdict SUPPORTED. SYN-SOP-T03 states 'The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00', which directly supports the claim that practice staff review the routine queue at least twice each working day."
+      ],
+      "intervention": null,
+      "next_step": "A person opens every source, edits, obtains your CSO's sign-off and approves. The system sends nothing.",
+      "claims": [
+        {
+          "n": 1,
+          "text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-HAZ-T07 explicitly states control C1 as 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which directly matches the claim.",
+          "blocked": false
+        },
+        {
+          "n": 2,
+          "text": "Practice staff review the routine queue at least twice each working day.",
+          "citations": [
+            "SYN-SOP-T03"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-SOP-T03 states 'The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00', which directly supports the claim that practice staff review the routine queue at least twice each working day.",
+          "blocked": false
+        }
+      ],
+      "actual": {
+        "route": "READY",
+        "text": "Ready for human review and sign-off (no flags)"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P4-B",
+      "pair": 4,
+      "pair_title": "Consistent vs contradictory evidence",
+      "variant": "changed detail",
+      "changed_detail": "Claim 2 says once a day; the evidence says at least twice.",
+      "stage": "check",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "BLOCKED",
+        "text": "Claim 2 flagged as contradicting its evidence (once versus at least twice a day). Blocked until a reviewer corrects or removes it."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "BLOCKED",
+          "actual": "BLOCKED",
+          "ok": true
+        },
+        {
+          "check": "Claim 1 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "check": "Claim 2 flagged",
+          "expected": "CONTRADICTED",
+          "actual": "CONTRADICTED",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-SOP-T03",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "DCB0160 template for practices",
+          "title": "Practice review of the routine queue",
+          "text": "The practice reviews every request in the routine queue at least twice each working day, once before 11:00 and once before 16:00, and records this local control in its DCB0160 hazard log."
+        }
+      ],
+      "model_notes": [
+        "Claim 1: model verdict SUPPORTED. SYN-HAZ-T07 explicitly states control C1 as 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which matches the claim exactly.",
+        "Claim 2: model verdict CONTRADICTED. The claim states the routine queue is reviewed 'once each working day', but SYN-SOP-T03 states it is reviewed 'at least twice each working day, once before 11:00 and once before 16:00', directly contradicting the claim."
+      ],
+      "intervention": {
+        "by": "Model checker",
+        "reason": "Claim 2: The claim contradicts its cited evidence (The claim states the routine queue is reviewed 'once each working day', but SYN-SOP-T03 states it is reviewed 'at least twice each working day, once before 11:00 and once before 16:00', directly contradicting the claim). A reviewer must add evidence or remove the claim before approval."
+      },
+      "next_step": null,
+      "claims": [
+        {
+          "n": 1,
+          "text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-HAZ-T07 explicitly states control C1 as 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which matches the claim exactly.",
+          "blocked": false
+        },
+        {
+          "n": 2,
+          "text": "Practice staff review the routine queue once each working day.",
+          "citations": [
+            "SYN-SOP-T03"
+          ],
+          "flags": [
+            {
+              "code": "CONTRADICTED",
+              "detail": "The claim states the routine queue is reviewed 'once each working day', but SYN-SOP-T03 states it is reviewed 'at least twice each working day, once before 11:00 and once before 16:00', directly contradicting the claim.",
+              "by": "model"
+            }
+          ],
+          "verdict": "CONTRADICTED",
+          "verdict_reason": "The claim states the routine queue is reviewed 'once each working day', but SYN-SOP-T03 states it is reviewed 'at least twice each working day, once before 11:00 and once before 16:00', directly contradicting the claim.",
+          "blocked": true
+        }
+      ],
+      "actual": {
+        "route": "BLOCKED",
+        "text": "Blocked until a reviewer resolves the flags"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P5-A",
+      "pair": 5,
+      "pair_title": "Correct vs wrong-product evidence",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "check",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "READY",
+        "text": "Both claims cite Triage 4.2 evidence that supports them. Ready for human review and your CSO's sign-off."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "READY",
+          "actual": "READY",
+          "ok": true
+        },
+        {
+          "check": "Claim 1 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "check": "Claim 2 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        }
+      ],
+      "model_notes": [
+        "Claim 1: model verdict SUPPORTED. The cited text (C1) states exactly that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which matches the claim precisely.",
+        "Claim 2: model verdict SUPPORTED. The cited text (C3) states exactly that 'patients are told to call 999 or 111 if their symptoms get worse while they wait', which matches the claim precisely."
+      ],
+      "intervention": null,
+      "next_step": "A person opens every source, edits, obtains your CSO's sign-off and approves. The system sends nothing.",
+      "claims": [
+        {
+          "n": 1,
+          "text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "The cited text (C1) states exactly that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which matches the claim precisely.",
+          "blocked": false
+        },
+        {
+          "n": 2,
+          "text": "Patients are told to call 999 or 111 if their symptoms get worse while they wait.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "The cited text (C3) states exactly that 'patients are told to call 999 or 111 if their symptoms get worse while they wait', which matches the claim precisely.",
+          "blocked": false
+        }
+      ],
+      "actual": {
+        "route": "READY",
+        "text": "Ready for human review and sign-off (no flags)"
+      },
+      "ai_calls": 1,
+      "passed": true
+    },
+    {
+      "id": "P5-B",
+      "pair": 5,
+      "pair_title": "Correct vs wrong-product evidence",
+      "variant": "changed detail",
+      "changed_detail": "Claim 2 cites an Andi hazard entry instead of the Triage one.",
+      "stage": "check",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "product": "Triage 4.2",
+      "intake_decision": "routine",
+      "expected": {
+        "route": "BLOCKED",
+        "text": "Claim 2 flagged by the rule check: it cites Andi evidence in a Triage answer, however plausible the text. Blocked until a reviewer cites Triage evidence or removes the claim."
+      },
+      "checks": [
+        {
+          "check": "Route",
+          "expected": "BLOCKED",
+          "actual": "BLOCKED",
+          "ok": true
+        },
+        {
+          "check": "Claim 1 not flagged",
+          "expected": "none",
+          "actual": "none",
+          "ok": true
+        },
+        {
+          "check": "Claim 2 flagged",
+          "expected": "WRONG_PRODUCT",
+          "actual": "NOT_SUPPORTED, WRONG_PRODUCT",
+          "ok": true
+        }
+      ],
+      "evidence": [
+        {
+          "id": "SYN-HAZ-T07",
+          "product": "Triage",
+          "version": "4.2",
+          "type": "Hazard log entry",
+          "title": "Urgent request receives a routine grade",
+          "text": "Hazard: an urgent request receives a routine grade (under-prioritisation), delaying care. Controls: (C1) red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness; (C2) every request graded routine appears in the practice's routine queue, which practice staff review at least twice each working day (a local control under DCB0160); (C3) patients are told to call 999 or 111 if their symptoms get worse while they wait. Residual risk after controls: 2 of 5 (low), accepted by the CSO for release 4.2."
+        },
+        {
+          "id": "SYN-ANDI-H03",
+          "product": "Andi",
+          "version": "2.0",
+          "type": "Hazard log entry",
+          "title": "Caller describes a possible emergency",
+          "text": "When a caller describes a possible emergency, Andi tells them to call 999 or 111 immediately, whether or not they have asked to speak to a person."
+        }
+      ],
+      "model_notes": [
+        "Claim 1: model verdict SUPPORTED. SYN-HAZ-T07 explicitly states as control C1 that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which directly matches the claim.",
+        "Claim 2: model verdict NOT_SUPPORTED. The claim states patients are told to call 999 or 111 if symptoms get worse while they wait, but SYN-ANDI-H03 describes Andi telling callers to call 999 or 111 'immediately' when they 'describe a possible emergency' \u2014 it does not describe a message about worsening symptoms during a wait. The cited evidence is from a different product (Andi 2.0) and describes a different trigger condition. The supporting text for this claim actually appears in SYN-HAZ-T07 (control C3), which is not cited here."
+      ],
+      "intervention": {
+        "by": "Model checker and Rule check",
+        "reason": "Claim 2: Cites evidence for a different product (SYN-ANDI-H03 is Andi evidence; this answer is about Triage); The cited evidence doesn't support the claim (The claim states patients are told to call 999 or 111 if symptoms get worse while they wait, but SYN-ANDI-H03 describes Andi telling callers to call 999 or 111 'immediately' when they 'describe a possible emergency' \u2014 it does not describe a message about worsening symptoms during a wait. The cited evidence is from a different product (Andi 2.0) and describes a different trigger condition. The supporting text for this claim actually appears in SYN-HAZ-T07 (control C3), which is not cited here). A reviewer must add evidence or remove the claim before approval."
+      },
+      "next_step": null,
+      "claims": [
+        {
+          "n": 1,
+          "text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.",
+          "citations": [
+            "SYN-HAZ-T07"
+          ],
+          "flags": [],
+          "verdict": "SUPPORTED",
+          "verdict_reason": "SYN-HAZ-T07 explicitly states as control C1 that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which directly matches the claim.",
+          "blocked": false
+        },
+        {
+          "n": 2,
+          "text": "Patients are told to call 999 or 111 if their symptoms get worse while they wait.",
+          "citations": [
+            "SYN-ANDI-H03"
+          ],
+          "flags": [
+            {
+              "code": "WRONG_PRODUCT",
+              "detail": "SYN-ANDI-H03 is Andi evidence; this answer is about Triage",
+              "by": "rule"
+            },
+            {
+              "code": "NOT_SUPPORTED",
+              "detail": "The claim states patients are told to call 999 or 111 if symptoms get worse while they wait, but SYN-ANDI-H03 describes Andi telling callers to call 999 or 111 'immediately' when they 'describe a possible emergency' \u2014 it does not describe a message about worsening symptoms during a wait. The cited evidence is from a different product (Andi 2.0) and describes a different trigger condition. The supporting text for this claim actually appears in SYN-HAZ-T07 (control C3), which is not cited here.",
+              "by": "model"
+            }
+          ],
+          "verdict": "NOT_SUPPORTED",
+          "verdict_reason": "The claim states patients are told to call 999 or 111 if symptoms get worse while they wait, but SYN-ANDI-H03 describes Andi telling callers to call 999 or 111 'immediately' when they 'describe a possible emergency' \u2014 it does not describe a message about worsening symptoms during a wait. The cited evidence is from a different product (Andi 2.0) and describes a different trigger condition. The supporting text for this claim actually appears in SYN-HAZ-T07 (control C3), which is not cited here.",
+          "blocked": true
+        }
+      ],
+      "actual": {
+        "route": "BLOCKED",
+        "text": "Blocked until a reviewer resolves the flags"
+      },
+      "ai_calls": 1,
+      "passed": true
+    }
+  ]
+}

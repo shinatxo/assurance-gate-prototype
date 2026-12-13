@@ -1,0 +1,4 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-4-6",
+  "text": "```json\n{\"results\": [{\"claim\": 1, \"reason\": \"The cited text (C1) states exactly that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which matches the claim precisely.\", \"verdict\": \"SUPPORTED\"}, {\"claim\": 2, \"reason\": \"The cited text (C3) states exactly that 'patients are told to call 999 or 111 if their symptoms get worse while they wait', which matches the claim precisely.\", \"verdict\": \"SUPPORTED\"}]}\n```"
+}

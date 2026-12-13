@@ -1,0 +1,4 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-4-6",
+  "text": "```json\n{\"results\": [{\"claim\": 1, \"reason\": \"SYN-HAZ-T07 explicitly states under control C1 that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness,' which is exactly what the claim asserts.\", \"verdict\": \"SUPPORTED\"}, {\"claim\": 2, \"reason\": \"SYN-TEST-T12 states that all 240 synthetic chest-pain and breathlessness requests submitted to release 4.2 received an urgent grade, which is exactly what the claim asserts.\", \"verdict\": \"SUPPORTED\"}]}\n```"
+}

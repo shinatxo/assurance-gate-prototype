@@ -1,0 +1,4 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-4-6",
+  "text": "```json\n{\n  \"answer_id\": \"ANS-002\",\n  \"in_scope\": false,\n  \"tier\": \"tailored\",\n  \"reason\": \"ANS-002 is the closest match for Triage 4.2 and the under-prioritisation hazard question, but the exclusion 'An ICB or trust asking for assurance across several practices' applies here \u2014 the requestor is an ICB digital team, not a single practice. Additionally, the request asks for evidence behind hazard controls, which goes beyond the standard scope of explaining how a missed urgent grade is caught in a standard deployment.\"\n}\n```"
+}

@@ -1,0 +1,4 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-4-6",
+  "text": "```json\n{\"answer_id\": \"ANS-002\", \"in_scope\": true, \"tier\": \"standard\", \"reason\": \"The request is from a GP practice asking in general terms how Triage 4.2 handles a missed urgent grade, and they explicitly follow the standard twice-daily routine-queue review as described in the setup guide. No exclusions apply: there is no specific patient or complaint involved, no reduced review cadence, and no request for a guaranteed detection rate.\"}\n```"
+}

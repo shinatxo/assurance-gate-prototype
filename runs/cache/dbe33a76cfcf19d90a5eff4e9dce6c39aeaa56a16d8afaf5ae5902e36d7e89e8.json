@@ -1,0 +1,4 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-4-6",
+  "text": "```json\n{\"results\": [{\"claim\": 1, \"reason\": \"SYN-HAZ-T07 explicitly states as control C1 that 'red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness', which directly matches the claim.\", \"verdict\": \"SUPPORTED\"}, {\"claim\": 2, \"reason\": \"The claim states patients are told to call 999 or 111 if symptoms get worse while they wait, but SYN-ANDI-H03 describes Andi telling callers to call 999 or 111 'immediately' when they 'describe a possible emergency' \u2014 it does not describe a message about worsening symptoms during a wait. The cited evidence is from a different product (Andi 2.0) and describes a different trigger condition. The supporting text for this claim actually appears in SYN-HAZ-T07 (control C3), which is not cited here.\", \"verdict\": \"NOT_SUPPORTED\"}]}\n```"
+}

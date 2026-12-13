@@ -1,0 +1,12 @@
+{
+  "_note": "Escalation triggers from section 3 of the written response. A person applies these; the AI never does.",
+  "triggers": [
+    {"id": "T1", "trigger": "Possible harm or data breach has already occurred", "owner": "Your CSO or the DPO, through incident handling", "timing": "Same day"},
+    {"id": "T2", "trigger": "New hazard, or evidence weaker than the claimed control", "owner": "Your CSO", "timing": "Within two working days; the customer gets an update date"},
+    {"id": "T3", "trigger": "The answer would accept clinical risk outside the signed safety case", "owner": "Your CSO", "timing": "Before the reply"},
+    {"id": "T4", "trigger": "Data use, a transfer or a sub-processor outside the documented position", "owner": "The DPO", "timing": "Before the reply"},
+    {"id": "T5", "trigger": "Terms beyond the contract", "owner": "Revenue deal owner; Shun for company-level liability", "timing": "Before any commitment"},
+    {"id": "T6", "trigger": "Revenue seeks an unsupported claim, or Product disputes a hazard", "owner": "Shun", "timing": "Same week; the claim stays on hold"},
+    {"id": "T7", "trigger": "Intended purpose or device status is in doubt", "owner": "Your CSO with Shun", "timing": "Before the reply"}
+  ]
+}

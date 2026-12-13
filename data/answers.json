@@ -1,0 +1,53 @@
+{
+  "_note": "SYNTHETIC DEMONSTRATION DATA. Approved answers, approvers and dates are invented for this prototype.",
+  "answers": [
+    {
+      "id": "ANS-001",
+      "title": "Security certification and DSPT status",
+      "product": "All",
+      "versions": ["current"],
+      "scope": "Requests for the current Cyber Essentials Plus certificate or DSPT status, for any product.",
+      "exclusions": [
+        "Penetration test reports or findings",
+        "Questions about a specific security incident",
+        "Bespoke security controls a customer wants adopted"
+      ],
+      "text": "We hold Cyber Essentials Plus, valid to 30 June 2027 and covering all products [SYN-SEC-01]. Our DSPT 2025/26 status is Standards Met [SYN-SEC-02].",
+      "citations": ["SYN-SEC-01", "SYN-SEC-02"],
+      "approved_by": "DPO (synthetic)",
+      "review_date": "2027-03-31"
+    },
+    {
+      "id": "ANS-002",
+      "title": "Triage: how a missed urgent grade is caught in a standard deployment",
+      "product": "Triage",
+      "versions": ["4.2"],
+      "scope": "A practice asking in general terms how Triage handles a request that should be urgent but receives a routine grade, where the practice follows the standard routine-queue review.",
+      "exclusions": [
+        "The practice has changed or reduced the standard routine-queue review",
+        "The question is prompted by a specific patient, complaint or delay",
+        "An ICB or trust asking for assurance across several practices",
+        "Any request for a guaranteed detection rate"
+      ],
+      "text": "Yes, a request that should be urgent can receive a routine grade [SYN-HAZ-T07]. Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness, and all 240 synthetic test requests for those presentations were graded urgent in release 4.2 [SYN-TEST-T12]. Any request graded routine appears in your routine queue, which your staff review at least twice each working day [SYN-HAZ-T07, SYN-SOP-T03]. Patients are told to call 999 or 111 if their symptoms get worse while they wait [SYN-HAZ-T07].",
+      "citations": ["SYN-HAZ-T07", "SYN-TEST-T12", "SYN-SOP-T03"],
+      "approved_by": "Your CSO (synthetic)",
+      "review_date": "2027-03-31"
+    },
+    {
+      "id": "ANS-003",
+      "title": "Andi: how long call audio is kept",
+      "product": "Andi",
+      "versions": ["2.0"],
+      "scope": "A practice asking how long Andi keeps call audio and where the transcript goes.",
+      "exclusions": [
+        "Questions about using call data to train models",
+        "Requests to change the retention period"
+      ],
+      "text": "Call audio is deleted 30 days after the call, and the transcript is saved to your record system [SYN-ANDI-D02].",
+      "citations": ["SYN-ANDI-D02"],
+      "approved_by": "DPO (synthetic)",
+      "review_date": "2027-03-31"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-4-6",
+  "text": "```json\n{\"answer_id\": \"ANS-002\", \"in_scope\": false, \"tier\": \"tailored\", \"reason\": \"ANS-002 explicitly excludes use when 'the practice has changed or reduced the standard routine-queue review', and this practice has done exactly that by checking the routine queue only on Monday mornings. The approved answer cannot be used as-is; the response will need to be adapted to address the implications of their reduced review frequency.\"}\n```"
+}

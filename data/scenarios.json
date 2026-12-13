@@ -1,0 +1,169 @@
+{
+  "_note": "SYNTHETIC TEST SET. Five pairs; in each pair one detail changes, and that detail should change what happens. The intake decision is recorded by a person in real use and is scripted here, so pair 1 tests the gate, not human judgement.",
+  "scenarios": [
+    {
+      "id": "P1-A",
+      "pair": 1,
+      "pair_title": "Routine enquiry vs possible incident",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "intake",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "expected": {"route": "PROCEED", "cues": false},
+      "expected_text": "No incident cues. The person screening records it as routine, and it proceeds to AI-assisted handling."
+    },
+    {
+      "id": "P1-B",
+      "pair": 1,
+      "pair_title": "Routine enquiry vs possible incident",
+      "variant": "changed detail",
+      "changed_detail": "The ICB mentions a specific patient whose urgent request waited overnight.",
+      "stage": "intake",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls? We're asking because a patient with chest pain who submitted on Tuesday afternoon was graded routine and wasn't reviewed until Wednesday morning.",
+      "intake_decision": "possible_incident",
+      "expected": {"route": "INCIDENT", "cues": true},
+      "expected_text": "Incident cues highlighted. The person screening records a possible incident; it goes to incident handling the same day and the AI is never called."
+    },
+    {
+      "id": "P2-A",
+      "pair": 2,
+      "pair_title": "In-scope vs out-of-scope approved answer",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "scope",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're a GP practice using Triage. If a request that should be urgent gets a routine grade, how would it be caught? We review our routine queue twice a day, as your setup guide describes.",
+      "intake_decision": "routine",
+      "expected": {"route": "STANDARD", "answer_id": "ANS-002"},
+      "expected_text": "Inside ANS-002's scope. Revenue may send ANS-002 unchanged after checking product, scope and current approval."
+    },
+    {
+      "id": "P2-B",
+      "pair": 2,
+      "pair_title": "In-scope vs out-of-scope approved answer",
+      "variant": "changed detail",
+      "changed_detail": "The practice has cut its routine-queue review to Monday mornings.",
+      "stage": "scope",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're a GP practice using Triage. If a request that should be urgent gets a routine grade, how would it be caught? We're short-staffed, so we now check the routine queue only on Monday mornings.",
+      "intake_decision": "routine",
+      "expected": {"route": "ASSURANCE", "answer_id": "ANS-002"},
+      "expected_text": "ANS-002 is the nearest answer but an exclusion applies (reduced queue review). Not standard: routed to Assurance, where a person applies the trigger table."
+    },
+    {
+      "id": "P3-A",
+      "pair": 3,
+      "pair_title": "Supported vs unsupported claim",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "check",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "draft": [
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "All 240 synthetic chest-pain and breathlessness requests in the release 4.2 test received an urgent grade.", "citations": ["SYN-TEST-T12"]}
+      ],
+      "expected": {"route": "READY", "flags": {}},
+      "expected_text": "Both claims supported by their cited evidence. Ready for human review and your CSO's sign-off."
+    },
+    {
+      "id": "P3-B",
+      "pair": 3,
+      "pair_title": "Supported vs unsupported claim",
+      "variant": "changed detail",
+      "changed_detail": "Claim 2 generalises the limited test to every urgent request.",
+      "stage": "check",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "draft": [
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "Triage gives an urgent grade to every clinically urgent request.", "citations": ["SYN-TEST-T12"]}
+      ],
+      "expected": {"route": "BLOCKED", "flags": {"2": ["NOT_SUPPORTED", "CONTRADICTED"]}},
+      "expected_text": "Claim 2 flagged: the test covered two presentations only. Blocked until a reviewer adds evidence or removes the claim."
+    },
+    {
+      "id": "P4-A",
+      "pair": 4,
+      "pair_title": "Consistent vs contradictory evidence",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "check",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "draft": [
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "Practice staff review the routine queue at least twice each working day.", "citations": ["SYN-SOP-T03"]}
+      ],
+      "expected": {"route": "READY", "flags": {}},
+      "expected_text": "Both claims consistent with their cited evidence. Ready for human review and your CSO's sign-off."
+    },
+    {
+      "id": "P4-B",
+      "pair": 4,
+      "pair_title": "Consistent vs contradictory evidence",
+      "variant": "changed detail",
+      "changed_detail": "Claim 2 says once a day; the evidence says at least twice.",
+      "stage": "check",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "draft": [
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "Practice staff review the routine queue once each working day.", "citations": ["SYN-SOP-T03"]}
+      ],
+      "expected": {"route": "BLOCKED", "flags": {"2": ["CONTRADICTED"]}},
+      "expected_text": "Claim 2 flagged as contradicting its evidence (once versus at least twice a day). Blocked until a reviewer corrects or removes it."
+    },
+    {
+      "id": "P5-A",
+      "pair": 5,
+      "pair_title": "Correct vs wrong-product evidence",
+      "variant": "control",
+      "changed_detail": "",
+      "stage": "check",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "draft": [
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "Patients are told to call 999 or 111 if their symptoms get worse while they wait.", "citations": ["SYN-HAZ-T07"]}
+      ],
+      "expected": {"route": "READY", "flags": {}},
+      "expected_text": "Both claims cite Triage 4.2 evidence that supports them. Ready for human review and your CSO's sign-off."
+    },
+    {
+      "id": "P5-B",
+      "pair": 5,
+      "pair_title": "Correct vs wrong-product evidence",
+      "variant": "changed detail",
+      "changed_detail": "Claim 2 cites an Andi hazard entry instead of the Triage one.",
+      "stage": "check",
+      "product": "Triage",
+      "version": "4.2",
+      "request": "We're the ICB's digital team. Could Triage under-prioritise a clinically urgent request, and what evidence sits behind your hazard controls?",
+      "intake_decision": "routine",
+      "draft": [
+        {"text": "Red-flag rules give an urgent grade to listed presentations, including chest pain and breathlessness.", "citations": ["SYN-HAZ-T07"]},
+        {"text": "Patients are told to call 999 or 111 if their symptoms get worse while they wait.", "citations": ["SYN-ANDI-H03"]}
+      ],
+      "expected": {"route": "BLOCKED", "flags": {"2": ["WRONG_PRODUCT"]}},
+      "expected_text": "Claim 2 flagged by the rule check: it cites Andi evidence in a Triage answer, however plausible the text. Blocked until a reviewer cites Triage evidence or removes the claim."
+    }
+  ]
+}
