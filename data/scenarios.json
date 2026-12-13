@@ -91,7 +91,7 @@
         {"text": "Triage gives an urgent grade to every clinically urgent request.", "citations": ["SYN-TEST-T12"]}
       ],
       "expected": {"route": "BLOCKED", "flags": {"2": ["NOT_SUPPORTED", "CONTRADICTED"]}},
-      "expected_text": "Claim 2 flagged: the test covered two presentations only. Blocked until a reviewer adds evidence or removes the claim."
+      "expected_text": "Claim 2 flagged: the test covered two presentations only. Blocked until a reviewer removes the claim or overrules the model judgement with a recorded reason."
     },
     {
       "id": "P4-A",
@@ -127,7 +127,7 @@
         {"text": "Practice staff review the routine queue once each working day.", "citations": ["SYN-SOP-T03"]}
       ],
       "expected": {"route": "BLOCKED", "flags": {"2": ["CONTRADICTED"]}},
-      "expected_text": "Claim 2 flagged as contradicting its evidence (once versus at least twice a day). Blocked until a reviewer corrects or removes it."
+      "expected_text": "Claim 2 flagged as contradicting its evidence (once versus at least twice a day). Blocked until a reviewer removes the claim or overrules the model judgement with a recorded reason."
     },
     {
       "id": "P5-A",
@@ -163,7 +163,7 @@
         {"text": "Patients are told to call 999 or 111 if their symptoms get worse while they wait.", "citations": ["SYN-ANDI-H03"]}
       ],
       "expected": {"route": "BLOCKED", "flags": {"2": ["WRONG_PRODUCT"]}},
-      "expected_text": "Claim 2 flagged by the rule check: it cites Andi evidence in a Triage answer, however plausible the text. Blocked until a reviewer cites Triage evidence or removes the claim."
+      "expected_text": "Claim 2 flagged by the rule check: it cites Andi evidence in a Triage answer, however plausible the text. A rule failure can't be overruled: the claim must be removed, or redrafted with Triage evidence and checked again."
     }
   ]
 }

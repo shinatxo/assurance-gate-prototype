@@ -113,6 +113,7 @@ The live run used a `global` Bedrock inference profile, which can route requests
 
 - The two 13 December result files state that zero misses in ten cases allows a miss rate of up to 26%. That was wrong: only the five changed-detail cases could show a miss, and constructed cases don't support a population estimate at all. The figure has been removed from the code. The result files are kept as recorded.
 - Flag resolution previously let a reviewer keep any flagged claim with a free-text note that wasn't logged. It now works as described under "Narrow, recorded overrides", and a missing or invalid checker verdict has its own code (`NO_VERDICT`) rather than being recorded as a model judgement. Regression tests cover both.
+- The expected-outcome wording for P3-B, P4-B and P5-B was updated to match that rule, which changes the data version from `b8e06bc1` to `caa483a5`. What the model sees is unchanged, so the recorded live responses replay with identical outcomes: 10/10, 8 calls, no network (`runs/test_run_20261213_135758.json`, backend: Bedrock replay).
 
 ## Layout
 
